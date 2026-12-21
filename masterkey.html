@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Key — Genesis SS</title>
+  <style>
+    :root {
+      --bg: #050b0c;
+      --panel: rgba(8, 20, 22, 0.92);
+      --row-bg: rgba(13, 28, 30, 0.9);
+      --border: rgba(16, 232, 148, 0.45);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --text: #eef7f4;
+      --muted: #8fa8a0;
+      --green: #00f59b;
+      --green-dark: #093b29;
+      --red: #ff4d5a;
+      --red-dark: #3d1117;
+      --danger-border: rgba(255, 77, 90, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0b2424 0%, var(--bg) 70%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 0 28px rgba(0, 245, 155, 0.08);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title-neon {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--green);
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 4px 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 232, 148, 0.35);
+      background: #071315;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--green);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--green);
+      color: #04150e;
+      border-color: var(--green);
+    }
+
+    .btn-secondary {
+      background: #0b1c1e;
+      color: var(--green);
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+      text-decoration: underline;
+    }
+
+    .msg-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .msg-error {
+      background: rgba(255, 77, 90, 0.14);
+      border: 1px solid var(--danger-border);
+      color: #ff9aa2;
+    }
+
+    .msg-ok {
+      background: rgba(0, 245, 155, 0.14);
+      border: 1px solid var(--border);
+      color: #9effd8;
+    }
+
+    .add-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(6, 17, 19, 0.75);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .add-box input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .list-box {
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(5, 13, 16, 0.7);
+    }
+
+    .list-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .staff-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .staff-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .staff-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .staff-pass {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    .staff-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .led-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .led-btn.green-circle {
+      background: var(--green-dark);
+    }
+
+    .led-btn.green-circle.active {
+      background: var(--green);
+      border-color: #b7ffe3;
+      box-shadow: 0 0 12px rgba(0, 245, 155, 0.85);
+    }
+
+    .led-btn.red-circle {
+      background: var(--red-dark);
+    }
+
+    .led-btn.red-circle.active {
+      background: var(--red);
+      border-color: #ffc2c7;
+      box-shadow: 0 0 12px rgba(255, 77, 90, 0.85);
+    }
+
+    .trash-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--danger-border);
+      background: rgba(255, 77, 90, 0.1);
+      color: var(--red);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 8, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+
+    .popup-card {
+      width: 100%;
+      max-width: 420px;
+      background: #091518;
+      border: 1.5px solid var(--danger-border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 0 32px rgba(255, 77, 90, 0.22);
+      text-align: center;
+    }
+
+    .popup-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ff7b85;
+    }
+
+    .popup-text {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .popup-phone {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+
+    .popup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wa-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <section id="loginView" class="card">
+    <h1 class="title-neon">Ingreso al Sistema</h1>
+    <p class="subtitle">Ingresá con tu usuario y contraseña.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" placeholder="Ej: carlitos o genesisss" required />
+      </div>
+
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="Ingresá tu contraseña" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Ingresar</button>
+    </form>
+
+    <div>
+      <button type="button" id="btnTogglePassBox" class="btn-link">Cambiar contraseña</button>
+    </div>
+
+    <form id="changePassForm" class="hidden" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
+      <p class="subtitle" style="margin-bottom: 10px;">Cambiar contraseña de usuario</p>
+      <div class="field">
+        <input type="text" id="cpUser" placeholder="Usuario" required />
+      </div>
+      <div class="field">
+        <input type="password" id="cpOldPass" placeholder="Contraseña actual" required />
+      </div>
+      <div class="field">
+        <input type="password" id="cpNewPass" placeholder="Nueva contraseña" required />
+      </div>
+      <button type="submit" class="btn btn-secondary" style="width: 100%;">Guardar nueva contraseña</button>
+    </form>
+
+    <div id="loginFeedback"></div>
+  </section>
+
+  <section id="panelView" class="card hidden">
+    <div class="header-top">
+      <h1 class="title-neon">Staff — Master Key</h1>
+      <button type="button" id="btnLogout" class="btn btn-secondary">Salir</button>
+    </div>
+
+    <div class="add-box">
+      <input type="text" id="newStaffName" placeholder="Nombre del nuevo staff (ej: carlitos)" />
+      <button type="button" id="btnAddStaff" class="btn btn-primary" style="width: auto;">Agregar nuevo staff</button>
+    </div>
+
+    <div class="list-box">
+      <h2 class="list-title">Staff registrado y contraseñas</h2>
+      <div id="staffList"></div>
+    </div>
+  </section>
+
+  <div id="rojoPopup" class="popup-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="popup-card">
+      <h2 class="popup-title">Acceso bloqueado</h2>
+      <p class="popup-text">
+        No puedes ingresar en este momento, por favor contáctate con administración.
+      </p>
+      <div class="popup-phone">Administración (Romina): +54 9 11 6486-7534</div>
+      <div class="popup-actions">
+        <a id="waLinkRomina" class="wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+          Contactar a Romina por WhatsApp (+5491164867534)
+        </a>
+        <button type="button" id="btnCerrarPopup" class="btn btn-secondary" style="width: 100%;">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_USER = "genesisss";
+    const ADMIN_PASS = "fiatlux2026";
+    const CLAVE_POR_DEFECTO = "123";
+    const ROMINA_TEL_DISPLAY = "+54 9 11 6486-7534";
+    const ROMINA_WHATSAPP_NUM = "5491164867534";
+    const STORAGE_KEY = "genesis_ss_masterkey_staff_v1";
+
+    const loginView = document.getElementById("loginView");
+    const panelView = document.getElementById("panelView");
+    const loginForm = document.getElementById("loginForm");
+    const loginFeedback = document.getElementById("loginFeedback");
+    const btnTogglePassBox = document.getElementById("btnTogglePassBox");
+    const changePassForm = document.getElementById("changePassForm");
+    const btnLogout = document.getElementById("btnLogout");
+    const btnAddStaff = document.getElementById("btnAddStaff");
+    const newStaffName = document.getElementById("newStaffName");
+    const staffList = document.getElementById("staffList");
+    const rojoPopup = document.getElementById("rojoPopup");
+    const waLinkRomina = document.getElementById("waLinkRomina");
+    const btnCerrarPopup = document.getElementById("btnCerrarPopup");
+
+    function norm(texto) {
+      return String(texto || "").trim().toLowerCase();
+    }
+
+    function leerStaff() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarStaff(lista) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function entrarAplicacion(usuarioObj) {
+      alert(`Acceso autorizado para "${usuarioObj.usuario}".`);
+    }
+
+    function abrirPopupRojo(usuarioNombre) {
+      const mensaje = `Hola Romina (${ROMINA_TEL_DISPLAY}), soy ${usuarioNombre}. No puedo ingresar en este momento y necesito comunicarme con administración (por ejemplo, por mi acceso o porque olvidé la contraseña).`;
+      waLinkRomina.href = `https://wa.me/${ROMINA_WHATSAPP_NUM}?text=${encodeURIComponent(mensaje)}`;
+      rojoPopup.classList.remove("hidden");
+    }
+
+    function cerrarPopupRojo() {
+      rojoPopup.classList.add("hidden");
+    }
+
+    btnCerrarPopup.addEventListener("click", cerrarPopupRojo);
+    rojoPopup.addEventListener("click", (e) => {
+      if (e.target === rojoPopup) cerrarPopupRojo();
+    });
+
+    function mostrarErrorLogin(texto) {
+      loginFeedback.innerHTML = `<div class="msg-box msg-error">${texto}</div>`;
+    }
+
+    function mostrarOkLogin(texto) {
+      loginFeedback.innerHTML = `<div class="msg-box msg-ok">${texto}</div>`;
+    }
+
+    function renderStaff() {
+      const lista = leerStaff();
+      if (!lista.length) {
+        staffList.innerHTML = `<p class="subtitle" style="margin:0;">Todavía no hay staff cargado.</p>`;
+        return;
+      }
+
+      staffList.innerHTML = lista.map((item, idx) => {
+        const esVerde = item.estado === "verde";
+        return `
+          <div class="staff-row">
+            <div>
+              <div class="staff-name">${escapeHtml(item.usuario)}</div>
+              <div class="staff-pass">Contraseña: ${escapeHtml(item.password)}</div>
+            </div>
+            <div class="staff-actions">
+              <button
+                type="button"
+                class="led-btn green-circle ${esVerde ? "active" : ""}"
+                title="Habilitado (Verde)"
+                onclick="setEstadoStaff(${idx}, 'verde')">
+              </button>
+              <button
+                type="button"
+                class="led-btn red-circle ${!esVerde ? "active" : ""}"
+                title="Deshabilitado (Rojo)"
+                onclick="setEstadoStaff(${idx}, 'rojo')">
+              </button>
+              <button
+                type="button"
+                class="trash-btn"
+                title="Eliminar staff"
+                onclick="eliminarStaff(${idx})">
+                🗑
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.setEstadoStaff = function (idx, nuevoEstado) {
+      const lista = leerStaff();
+      if (!lista[idx]) return;
+      lista[idx].estado = nuevoEstado;
+      guardarStaff(lista);
+      renderStaff();
+    };
+
+    window.eliminarStaff = function (idx) {
+      const lista = leerStaff();
+      if (!lista[idx]) return;
+      if (confirm(`¿Eliminar a "${lista[idx].usuario}"?`)) {
+        lista.splice(idx, 1);
+        guardarStaff(lista);
+        renderStaff();
+      }
+    };
+
+    btnAddStaff.addEventListener("click", () => {
+      const nombre = newStaffName.value.trim();
+      if (!nombre) return;
+
+      const lista = leerStaff();
+      const repetido = lista.some((u) => norm(u.usuario) === norm(nombre));
+      if (repetido) {
+        alert("Ese usuario de staff ya existe.");
+        return;
+      }
+
+      lista.push({
+        usuario: nombre,
+        password: CLAVE_POR_DEFECTO,
+        estado: "verde"
+      });
+
+      guardarStaff(lista);
+      newStaffName.value = "";
+      renderStaff();
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loginFeedback.innerHTML = "";
+
+      const uIngresado = document.getElementById("loginUser").value.trim();
+      const pIngresada = document.getElementById("loginPass").value.trim();
+
+      if (norm(uIngresado) === ADMIN_USER && norm(pIngresada) === ADMIN_PASS) {
+        loginView.classList.add("hidden");
+        panelView.classList.remove("hidden");
+        renderStaff();
+        return;
+      }
+
+      const lista = leerStaff();
+      const encontrado = lista.find(
+        (u) => norm(u.usuario) === norm(uIngresado) && norm(u.password) === norm(pIngresada)
+      );
+
+      if (!encontrado) {
+        mostrarErrorLogin("Usuario y contraseña no coinciden");
+        return;
+      }
+
+      if (encontrado.estado === "verde") {
+        entrarAplicacion(encontrado);
+      } else {
+        abrirPopupRojo(encontrado.usuario);
+      }
+    });
+
+    btnTogglePassBox.addEventListener("click", () => {
+      changePassForm.classList.toggle("hidden");
+      loginFeedback.innerHTML = "";
+    });
+
+    changePassForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("cpUser").value.trim();
+      const actual = document.getElementById("cpOldPass").value.trim();
+      const nueva = document.getElementById("cpNewPass").value.trim();
+
+      if (!nueva) return;
+
+      const lista = leerStaff();
+      const idx = lista.findIndex(
+        (item) => norm(item.usuario) === norm(u) && norm(item.password) === norm(actual)
+      );
+
+      if (idx === -1) {
+        mostrarErrorLogin("Usuario y contraseña no coinciden");
+        return;
+      }
+
+      lista[idx].password = nueva;
+      guardarStaff(lista);
+      changePassForm.reset();
+      changePassForm.classList.add("hidden");
+      mostrarOkLogin("Contraseña actualizada correctamente.");
+    });
+
+    btnLogout.addEventListener("click", () => {
+      panelView.classList.add("hidden");
+      loginView.classList.remove("mk-hidden");
+      loginView.classList.remove("hidden");
+      loginForm.reset();
+      loginFeedback.innerHTML = "";
+    });
+  </script>
+</body>
+</html>

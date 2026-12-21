@@ -1,0 +1,519 @@
+/* =========================================================
+   CAJA 2.0 - GÉNESIS SS
+   Estilos Dark Glassmorphism | Mobile-First + Responsive PC
+========================================================= */
+
+:root {
+  --bg-dark: #070b14;
+  --bg-gradient: radial-gradient(circle at top right, #132238 0%, #070b14 55%, #05080f 100%);
+  --glass-bg: rgba(18, 27, 46, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-primary: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --secondary-soft: rgba(148, 163, 184, 0.16);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--bg-gradient);
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Contenedor principal (Mobile-First) */
+.app-shell {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 12px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+/* Barra superior global */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.28);
+}
+
+/* Superficie Glassmorphism */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Control de vistas */
+.view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+}
+
+.view.active {
+  display: flex;
+}
+
+/* Botones base */
+button {
+  font-family: inherit;
+  color: var(--text-main);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled,
+button.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-weight: 600;
+}
+
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary-glow {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #04101d;
+  font-weight: 700;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #05160b;
+  font-weight: 700;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* =========================================================
+   PANTALLA 1: INICIO
+========================================================= */
+.home-board {
+  flex: 1;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.home-header {
+  text-align: center;
+}
+
+.app-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.app-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.home-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-menu {
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 1.15rem;
+}
+
+.btn-icon {
+  font-size: 1.35rem;
+}
+
+/* =========================================================
+   PANTALLA 2: CARGA / VENTA
+========================================================= */
+.pos-panel {
+  flex: 1;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.visor-producto {
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.precio-gigante {
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #4ade80;
+}
+
+.nombre-producto {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 6px;
+}
+
+/* Fila Borrar | Manual | Agregar */
+.decision-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.btn-action {
+  padding: 14px 8px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid var(--glass-border);
+}
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: #fca5a5;
+}
+
+.btn-secondary-soft {
+  background: var(--secondary-soft);
+  color: #e2e8f0;
+}
+
+.btn-success-soft {
+  background: var(--success-soft);
+  color: #86efac;
+}
+
+.action-icon {
+  font-size: 1.25rem;
+}
+
+/* Barra inferior Total */
+.btn-total-bar {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+}
+
+/* =========================================================
+   PANTALLA 3 (DETALLE DE VENTA) Y PANTALLA 4 (CAJA DIARIA)
+========================================================= */
+.checkout-panel,
+.cashbox-panel {
+  flex: 1;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row-between {
+  justify-content: space-between;
+}
+
+.ticket-scroll-area {
+  flex: 1;
+  max-height: 36dvh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ticket-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Selector Forma de Pago: Efectivo (izquierda) | Transferencia / Tarjeta (derecha) */
+.payment-method-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.payment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-payment {
+  padding: 13px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-payment.is-selected,
+.btn-payment[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent-primary);
+  color: #e0f2fe;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+/* Resumen Total a Cobrar y Desglose Caja Diaria (Mobile-First: apilado) */
+.checkout-summary,
+.daily-summary-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.daily-total-card,
+.breakdown-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+
+.breakdown-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.breakdown-title {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.breakdown-amount {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.breakdown-amount.cash {
+  color: #4ade80;
+}
+
+.breakdown-amount.transfer {
+  color: #38bdf8;
+}
+
+.total-grande {
+  display: block;
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 900;
+  color: #38bdf8;
+  margin-top: 4px;
+}
+
+.checkout-actions,
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.date-filter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.input-glass {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 11, 20, 0.7);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  font-size: 1rem;
+}
+
+.input-lg {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* =========================================================
+   MODALES
+========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.modal-desc {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* Marca de agua obligatoria */
+.watermark {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+  padding-top: 4px;
+}
+
+/* =========================================================
+   RESPONSIVE PARA COMPUTADORA / TABLET ANCHA
+   Desglose: Efectivo (izq) | Total (centro) | Transferencia/Tarjeta (der)
+========================================================= */
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 920px;
+    padding: 20px 24px 32px;
+  }
+
+  .daily-summary-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .daily-summary-layout .breakdown-cash {
+    order: 1;
+  }
+
+  .daily-summary-layout .daily-total-card {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .daily-summary-layout .breakdown-transfer {
+    order: 3;
+  }
+}

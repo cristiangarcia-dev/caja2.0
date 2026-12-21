@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caja 2.0 - Genesis SS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="theme-color" content="#050b0c" />
+  <style>
+    .mk-desglose-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mk-desglose-orden {
+      opacity: 0.75;
+      font-size: 0.9em;
+      margin-right: 6px;
+    }
+
+    .mk-medio-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Selección de forma de pago en Detalle de Venta */
+    .pago-selector-box {
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pago-selector-label {
+      display: block;
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .pago-botones-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-pago {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 28, 32, 0.85);
+      color: #eef7f4;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-pago:active {
+      transform: scale(0.98);
+    }
+
+    .btn-pago.activo-efectivo {
+      background: rgba(0, 245, 155, 0.18);
+      border-color: #00f59b;
+      color: #9effd8;
+      box-shadow: 0 0 14px rgba(0, 245, 155, 0.25);
+    }
+
+    .btn-pago.activo-transferencia {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #bae6fd;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    #btnAceptarVenta:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(0.6);
+    }
+
+    /* Desglose de Caja Diaria: mobile-first (apilado) y PC (uno a cada lado del total) */
+    .caja-resumen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+
+    .caja-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .caja-box-label {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .caja-box-monto {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .caja-box-total .caja-box-monto {
+      font-size: 1.7rem;
+    }
+
+    @media (min-width: 768px) {
+      .caja-resumen-grid {
+        grid-template-columns: 1fr 1.35fr 1fr;
+        gap: 12px;
+      }
+
+      .caja-box-efectivo {
+        order: 1;
+      }
+
+      .caja-box-total {
+        order: 2;
+      }
+
+      .caja-box-transferencia {
+        order: 3;
+      }
+    }
+
+    /* Agranda y colorea el ícono de almanaque del selector de fecha */
+    #selectorFechaCaja {
+      padding-right: 12px;
+    }
+
+    #selectorFechaCaja::-webkit-calendar-picker-indicator {
+      transform: scale(2.2);
+      transform-origin: right center;
+      cursor: pointer;
+      filter: invert(72%) sepia(68%) saturate(1800%) hue-rotate(95deg) brightness(105%);
+      margin-right: 4px;
+    }
+
+    /* Botones de respaldo en Inicio (abajo de Caja, dos columnas) */
+    .backup-row-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-backup {
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-backup:active {
+      transform: scale(0.98);
+    }
+
+    .btn-backup-guardar {
+      background: rgba(0, 245, 155, 0.14);
+      border: 1.5px solid rgba(0, 245, 155, 0.55);
+      color: #9effd8;
+    }
+
+    .btn-backup-restaurar {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    .backup-meta-box {
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-left">
+        <span id="estadoRed" class="status-pill">Offline Ready</span>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnIngresar" class="btn-glass btn-sm">Salir</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA 1: INICIO -->
+    <main id="vistaInicio" class="view active">
+      <section class="home-board glass-panel">
+        <div class="home-header">
+          <h1 class="app-title">Caja 2.0</h1>
+          <p class="app-subtitle">Nueva venta y control diario de caja</p>
+        </div>
+
+        <nav class="home-menu">
+          <button type="button" id="btnNuevaVenta" class="btn-menu btn-primary-glow">
+            <span class="btn-icon">🧾</span>
+            <span class="btn-text">Nueva Venta</span>
+          </button>
+
+          <button type="button" id="btnCaja" class="btn-menu btn-glass">
+            <span class="btn-icon">💵</span>
+            <span class="btn-text">Caja</span>
+          </button>
+
+          <div class="backup-row-grid">
+            <button type="button" id="btnGuardarCopia" class="btn-backup btn-backup-guardar">
+              <span>💾</span>
+              <span>Guardar copia</span>
+            </button>
+
+            <button type="button" id="btnRestaurarCopia" class="btn-backup btn-backup-restaurar">
+              <span>📥</span>
+              <span>Restaurar copia</span>
+            </button>
+            <input type="file" id="inputRestaurarCopia" accept=".json,application/json" hidden />
+          </div>
+        </nav>
+      </section>
+    </main>
+
+    <!-- PANTALLA 2: NUEVA VENTA -->
+    <main id="vistaEscaner" class="view">
+      <div class="split-layout">
+        <section class="pos-half glass-panel">
+          <div style="margin-bottom: 10px;">
+            <button type="button" id="btnVolverManualInicio" class="btn-glass btn-sm">← Inicio</button>
+          </div>
+
+          <div class="visor-producto">
+            <div id="precioActual" class="precio-gigante">$0</div>
+            <div id="nombreActual" class="nombre-producto">Tocá Manual para cargar importe</div>
+          </div>
+
+          <div class="decision-row">
+            <button type="button" id="btnPapelera" class="btn-action btn-danger-soft" title="Descartar importe">
+              <span class="action-icon">🗑️</span>
+              <span class="action-label">Borrar</span>
+            </button>
+
+            <button type="button" id="btnManual" class="btn-action btn-secondary-soft" title="Agregar importe manual">
+              <span class="action-icon">⌨️</span>
+              <span class="action-label">Manual</span>
+            </button>
+
+            <button type="button" id="btnCarrito" class="btn-action btn-success-soft" title="Sumar al total">
+              <span class="action-icon">🛒</span>
+              <span class="action-label">Agregar</span>
+            </button>
+          </div>
+
+          <button type="button" id="btnTotal" class="btn-total-bar">
+            <span>Total</span>
+            <strong id="contadorCarrito">(0) • $0</strong>
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <!-- PANTALLA 3: CIERRE DE VENTA (TOTAL + FORMA DE PAGO) -->
+    <main id="vistaTotal" class="view">
+      <section class="checkout-panel glass-panel">
+        <header class="panel-header">
+          <h2>Detalle de Venta</h2>
+        </header>
+
+        <div class="ticket-scroll-area">
+          <ul id="listaDetalleVenta" class="ticket-list"></ul>
+        </div>
+
+        <div class="pago-selector-box">
+          <span class="pago-selector-label">Seleccioná forma de pago para habilitar Aceptar</span>
+          <div class="pago-botones-grid">
+            <button type="button" id="btnPagoEfectivo" class="btn-pago" data-medio="efectivo">
+              💵 Efectivo
+            </button>
+            <button type="button" id="btnPagoTransferencia" class="btn-pago" data-medio="transferencia">
+              💳 Transferencia
+            </button>
+          </div>
+        </div>
+
+        <div class="checkout-summary">
+          <span>TOTAL A COBRAR</span>
+          <div id="totalFinalGrande" class="total-grande">$0</div>
+        </div>
+
+        <div class="checkout-actions">
+          <button type="button" id="btnDesestimarVenta" class="btn-glass btn-danger">Desestimar</button>
+          <button type="button" id="btnAceptarVenta" class="btn-glass btn-success" disabled>Aceptar</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PANTALLA 4: CONTROL DE CAJA (DÍA POR DÍA Y DESGLOSE ORDENADO) -->
+    <main id="vistaCaja" class="view">
+      <section class="cashbox-panel glass-panel">
+        <header class="panel-header row-between">
+          <button type="button" id="btnVolverDesdeCaja" class="btn-glass btn-sm">← Inicio</button>
+          <h2>Caja Diaria</h2>
+        </header>
+
+        <div class="date-filter-box">
+          <label for="selectorFechaCaja">Seleccionar día:</label>
+          <input type="date" id="selectorFechaCaja" class="input-glass" />
+        </div>
+
+        <div class="caja-resumen-grid">
+          <div class="caja-box caja-box-efectivo">
+            <span class="caja-box-label">💵 Efectivo</span>
+            <strong id="totalEfectivoDia" class="caja-box-monto">$0</strong>
+          </div>
+
+          <div class="caja-box caja-box-total">
+            <span class="caja-box-label">Total que debe haber en caja</span>
+            <strong id="totalCajaDia" class="caja-box-monto">$0</strong>
+          </div>
+
+          <div class="caja-box caja-box-transferencia">
+            <span class="caja-box-label">💳 Transferencia</span>
+            <strong id="totalTransferenciaDia" class="caja-box-monto">$0</strong>
+          </div>
+        </div>
+
+        <div class="ticket-scroll-area">
+          <ul id="listaVentasDia" class="ticket-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: CARGA MANUAL -->
+    <div id="modalManual" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card glass-panel">
+        <h3>Carga Manual</h3>
+        <p class="modal-desc">Ingresá el importe a cobrar.</p>
+        <input type="number" id="inputMontoManual" class="input-glass input-lg" placeholder="$ 0" min="1" step="any" />
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarManual" class="btn-glass btn-danger">Cancelar</button>
+          <button type="button" id="btnConfirmarManual" class="btn-glass btn-success">Agregar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN EN 2 PASOS PARA RESTAURAR COPIA -->
+    <div id="modalConfirmarRestaurar" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card glass-panel">
+        <h3>Restaurar copia de seguridad</h3>
+        <p class="modal-desc">¿Estás seguro que querés instalar esta copia general?</p>
+        <div id="detalleCopiaRestaurar" class="backup-meta-box"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarRestaurarModal" class="btn-glass btn-danger">No</button>
+          <button type="button" id="btnConfirmarRestaurarModal" class="btn-glass btn-success">Sí</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="watermark">Powered by Genesis SS</footer>
+  </div>
+
+  <!-- LÓGICA DE VENTA MANUAL, FORMA DE PAGO, TICKET Y CAJA DIARIA -->
+  <script>
+    (function () {
+      const CAJA_STORAGE_KEY = "genesis_ss_caja2_ventas_v1";
+
+      const vistaInicio = document.getElementById("vistaInicio");
+      const vistaEscaner = document.getElementById("vistaEscaner");
+      const vistaTotal = document.getElementById("vistaTotal");
+      const vistaCaja = document.getElementById("vistaCaja");
+
+      const btnSalir = document.getElementById("btnIngresar");
+      const btnNuevaVenta = document.getElementById("btnNuevaVenta");
+      const btnCaja = document.getElementById("btnCaja");
+      const btnGuardarCopia = document.getElementById("btnGuardarCopia");
+      const btnRestaurarCopia = document.getElementById("btnRestaurarCopia");
+      const inputRestaurarCopia = document.getElementById("inputRestaurarCopia");
+      const btnVolverManualInicio = document.getElementById("btnVolverManualInicio");
+      const btnVolverDesdeCaja = document.getElementById("btnVolverDesdeCaja");
+
+      const precioActualEl = document.getElementById("precioActual");
+      const nombreActualEl = document.getElementById("nombreActual");
+      const btnPapelera = document.getElementById("btnPapelera");
+      const btnManual = document.getElementById("btnManual");
+      const btnCarrito = document.getElementById("btnCarrito");
+      const btnTotal = document.getElementById("btnTotal");
+      const contadorCarritoEl = document.getElementById("contadorCarrito");
+
+      const modalManual = document.getElementById("modalManual");
+      const inputMontoManual = document.getElementById("inputMontoManual");
+      const btnCancelarManual = document.getElementById("btnCancelarManual");
+      const btnConfirmarManual = document.getElementById("btnConfirmarManual");
+
+      const modalConfirmarRestaurar = document.getElementById("modalConfirmarRestaurar");
+      const detalleCopiaRestaurarEl = document.getElementById("detalleCopiaRestaurar");
+      const btnCancelarRestaurarModal = document.getElementById("btnCancelarRestaurarModal");
+      const btnConfirmarRestaurarModal = document.getElementById("btnConfirmarRestaurarModal");
+
+      const listaDetalleVentaEl = document.getElementById("listaDetalleVenta");
+      const totalFinalGrandeEl = document.getElementById("totalFinalGrande");
+      const btnPagoEfectivo = document.getElementById("btnPagoEfectivo");
+      const btnPagoTransferencia = document.getElementById("btnPagoTransferencia");
+      const btnDesestimarVenta = document.getElementById("btnDesestimarVenta");
+      const btnAceptarVenta = document.getElementById("btnAceptarVenta");
+
+      const selectorFecha = document.getElementById("selectorFechaCaja");
+      const totalEfectivoDiaEl = document.getElementById("totalEfectivoDia");
+      const totalDiaEl = document.getElementById("totalCajaDia");
+      const totalTransferenciaDiaEl = document.getElementById("totalTransferenciaDia");
+      const listaDiaEl = document.getElementById("listaVentasDia");
+
+      let montoPendiente = 0;
+      let itemsVenta = [];
+      let formaPagoSeleccionada = null; // "efectivo" | "transferencia" | null
+      let copiaPendienteRestauracion = null;
+
+      function mostrarVista(vistaObjetivo) {
+        [vistaInicio, vistaEscaner, vistaTotal, vistaCaja].forEach((v) => {
+          if (!v) return;
+          v.classList.remove("active");
+          v.style.display = "none";
+        });
+        if (vistaObjetivo) {
+          vistaObjetivo.classList.add("active");
+          vistaObjetivo.style.display = "block";
+        }
+      }
+
+      function formatearPesos(num) {
+        const n = Number(num) || 0;
+        return "$" + n.toLocaleString("es-AR");
+      }
+
+      function hoyISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function selloFechaHoraArchivo() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const min = String(d.getMinutes()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}_${hh}-${min}`;
+      }
+
+      function horaActualTexto() {
+        const d = new Date();
+        return d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function actualizarVisorActual() {
+        if (precioActualEl) {
+          precioActualEl.textContent = formatearPesos(montoPendiente);
+        }
+        if (nombreActualEl) {
+          nombreActualEl.textContent = montoPendiente > 0
+            ? "Importe listo — tocá Agregar para sumar"
+            : "Tocá Manual para cargar importe";
+        }
+      }
+
+      function actualizarBarraTotal() {
+        const suma = itemsVenta.reduce((acc, item) => acc + item.monto, 0);
+        if (contadorCarritoEl) {
+          contadorCarritoEl.textContent = `(${itemsVenta.length}) • ${formatearPesos(suma)}`;
+        }
+      }
+
+      function resetearFormaPago() {
+        formaPagoSeleccionada = null;
+        if (btnPagoEfectivo) btnPagoEfectivo.classList.remove("activo-efectivo");
+        if (btnPagoTransferencia) btnPagoTransferencia.classList.remove("activo-transferencia");
+        if (btnAceptarVenta) btnAceptarVenta.disabled = true;
+      }
+
+      function seleccionarFormaPago(medio) {
+        formaPagoSeleccionada = medio;
+        if (btnPagoEfectivo) {
+          btnPagoEfectivo.classList.toggle("activo-efectivo", medio === "efectivo");
+        }
+        if (btnPagoTransferencia) {
+          btnPagoTransferencia.classList.toggle("activo-transferencia", medio === "transferencia");
+        }
+        if (btnAceptarVenta) {
+          btnAceptarVenta.disabled = !formaPagoSeleccionada;
+        }
+      }
+
+      function abrirModalManual() {
+        if (!modalManual || !inputMontoManual) return;
+        modalManual.classList.remove("hidden");
+        modalManual.style.display = "flex";
+        inputMontoManual.value = "";
+        setTimeout(() => inputMontoManual.focus(), 40);
+      }
+
+      function cerrarModalManual() {
+        if (!modalManual) return;
+        modalManual.classList.add("hidden");
+        modalManual.style.display = "none";
+      }
+
+      function abrirModalConfirmarRestaurar(meta) {
+        if (!modalConfirmarRestaurar || !detalleCopiaRestaurarEl) return;
+        const fechaLegible = meta.exportadoEn
+          ? new Date(meta.exportadoEn).toLocaleString("es-AR", {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : "Fecha no informada";
+
+        detalleCopiaRestaurarEl.innerHTML =
+          `<div><strong>Archivo:</strong> ${meta.nombreArchivo}</div>` +
+          `<div><strong>Fecha de copia:</strong> ${fechaLegible}</div>` +
+          `<div><strong>Ventas en copia:</strong> ${meta.cantidadVentas}</div>`;
+
+        modalConfirmarRestaurar.classList.remove("hidden");
+        modalConfirmarRestaurar.style.display = "flex";
+      }
+
+      function cerrarModalConfirmarRestaurar() {
+        copiaPendienteRestauracion = null;
+        if (!modalConfirmarRestaurar) return;
+        modalConfirmarRestaurar.classList.add("hidden");
+        modalConfirmarRestaurar.style.display = "none";
+      }
+
+      function confirmarMontoManual() {
+        if (!inputMontoManual) return;
+        const valor = Number(inputMontoManual.value);
+        if (!valor || valor <= 0) {
+          inputMontoManual.focus();
+          return;
+        }
+        montoPendiente = valor;
+        actualizarVisorActual();
+        cerrarModalManual();
+      }
+
+      function agregarAlTicket() {
+        if (montoPendiente <= 0) return;
+        itemsVenta.push({
+          monto: montoPendiente,
+          hora: horaActualTexto(),
+          ts: Date.now()
+        });
+        montoPendiente = 0;
+        actualizarVisorActual();
+        actualizarBarraTotal();
+      }
+
+      function borrarVisorActual() {
+        montoPendiente = 0;
+        actualizarVisorActual();
+      }
+
+      function prepararItemsParaCobro() {
+        if (montoPendiente > 0) {
+          agregarAlTicket();
+        }
+        return itemsVenta;
+      }
+
+      function renderDetalleVenta() {
+        if (!listaDetalleVentaEl || !totalFinalGrandeEl) return;
+        prepararItemsParaCobro();
+        resetearFormaPago();
+
+        const suma = itemsVenta.reduce((acc, item) => acc + item.monto, 0);
+        totalFinalGrandeEl.textContent = formatearPesos(suma);
+
+        if (!itemsVenta.length) {
+          listaDetalleVentaEl.innerHTML = `<li class="mk-desglose-item"><span>Sin importes agregados</span><strong>$0</strong></li>`;
+          return;
+        }
+
+        listaDetalleVentaEl.innerHTML = itemsVenta.map((item, idx) => `
+          <li class="mk-desglose-item">
+            <span><strong class="mk-desglose-orden">#${idx + 1}</strong>Importe manual</span>
+            <strong>${formatearPesos(item.monto)}</strong>
+          </li>
+        `).join("");
+      }
+
+      function leerVentasGuardadas() {
+        try {
+          const raw = localStorage.getItem(CAJA_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function guardarVentas(lista) {
+        localStorage.setItem(CAJA_STORAGE_KEY, JSON.stringify(lista));
+      }
+
+      function exportarSnapshotLocalStorage() {
+        const snapshot = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const clave = localStorage.key(i);
+          if (clave !== null) {
+            snapshot[clave] = localStorage.getItem(clave);
+          }
+        }
+        return snapshot;
+      }
+
+      function descargarJSON(texto, nombreArchivo) {
+        const blob = new Blob([texto], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nombreArchivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function guardarCopiaWhatsApp() {
+        const ventas = leerVentasGuardadas();
+        const snapshot = exportarSnapshotLocalStorage();
+        const sello = selloFechaHoraArchivo();
+        const nombreArchivo = `caja2_general_${sello}.json`;
+        const payload = {
+          app: "Caja 2.0",
+          marca: "Genesis SS",
+          tipo: "copia_general",
+          version: 2,
+          exportadoEn: new Date().toISOString(),
+          localStorageSnapshot: snapshot,
+          ventas
+        };
+        const jsonTexto = JSON.stringify(payload, null, 2);
+        const mensaje =
+          `Copia general - Caja 2.0 (${sello})\n` +
+          `Registros: ${ventas.length}\n` +
+          `Archivo: ${nombreArchivo}`;
+
+        try {
+          const archivo = new File([jsonTexto], nombreArchivo, { type: "application/json" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+            await navigator.share({
+              title: "Copia Caja 2.0",
+              text: mensaje,
+              files: [archivo]
+            });
+            return;
+          }
+        } catch {
+          // Si cancela o el navegador no soporta compartir archivos, pasamos al respaldo
+        }
+
+        descargarJSON(jsonTexto, nombreArchivo);
+        window.location.href = `whatsapp://send?text=${encodeURIComponent(mensaje)}`;
+      }
+
+      function prepararRestauracionDesdeArchivo(archivo) {
+        const lector = new FileReader();
+        lector.onload = () => {
+          try {
+            const parseado = JSON.parse(lector.result);
+            const snapshot = parseado && typeof parseado.localStorageSnapshot === "object" && parseado.localStorageSnapshot !== null
+              ? parseado.localStorageSnapshot
+              : null;
+
+            const ventas = Array.isArray(parseado)
+              ? parseado
+              : (parseado && Array.isArray(parseado.ventas)
+                  ? parseado.ventas
+                  : (snapshot && snapshot[CAJA_STORAGE_KEY] ? JSON.parse(snapshot[CAJA_STORAGE_KEY]) : null));
+
+            if (!Array.isArray(ventas) && !snapshot) {
+              alert("Archivo de copia no válido para Caja 2.0.");
+              return;
+            }
+
+            copiaPendienteRestauracion = {
+              snapshot,
+              ventas: Array.isArray(ventas) ? ventas : []
+            };
+
+            abrirModalConfirmarRestaurar({
+              nombreArchivo: archivo.name || "copia.json",
+              exportadoEn: parseado && parseado.exportadoEn ? parseado.exportadoEn : "",
+              cantidadVentas: Array.isArray(ventas) ? ventas.length : 0
+            });
+          } catch {
+            alert("No se pudo leer el archivo JSON.");
+          }
+        };
+        lector.readAsText(archivo);
+      }
+
+      function ejecutarRestauracionConfirmada() {
+        if (!copiaPendienteRestauracion) return;
+
+        const { snapshot, ventas } = copiaPendienteRestauracion;
+
+        if (snapshot) {
+          localStorage.clear();
+          Object.keys(snapshot).forEach((clave) => {
+            localStorage.setItem(clave, snapshot[clave]);
+          });
+        } else {
+          guardarVentas(ventas);
+        }
+
+        cerrarModalConfirmarRestaurar();
+        itemsVenta = [];
+        montoPendiente = 0;
+        resetearFormaPago();
+        actualizarVisorActual();
+        actualizarBarraTotal();
+        renderCajaDia();
+        mostrarVista(vistaInicio);
+        alert("Copia restaurada con éxito.");
+      }
+
+      function aceptarVenta() {
+        prepararItemsParaCobro();
+        if (!itemsVenta.length || !formaPagoSeleccionada) return;
+
+        const totalCobrado = itemsVenta.reduce((acc, item) => acc + item.monto, 0);
+        const ahora = new Date();
+        const registro = {
+          fecha: hoyISO(),
+          hora: horaActualTexto(),
+          ts: ahora.getTime(),
+          monto: totalCobrado,
+          medioPago: formaPagoSeleccionada
+        };
+
+        const todas = leerVentasGuardadas();
+        todas.push(registro);
+        guardarVentas(todas);
+
+        itemsVenta = [];
+        montoPendiente = 0;
+        resetearFormaPago();
+        actualizarVisorActual();
+        actualizarBarraTotal();
+        mostrarVista(vistaInicio);
+      }
+
+      function desestimarVenta() {
+        itemsVenta = [];
+        montoPendiente = 0;
+        resetearFormaPago();
+        actualizarVisorActual();
+        actualizarBarraTotal();
+        mostrarVista(vistaEscaner);
+      }
+
+      function renderCajaDia() {
+        if (!selectorFecha || !totalDiaEl || !listaDiaEl) return;
+        if (!selectorFecha.value) {
+          selectorFecha.value = hoyISO();
+        }
+        const fechaSel = selectorFecha.value;
+        const ventasDia = leerVentasGuardadas()
+          .filter((v) => v && v.fecha === fechaSel)
+          .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+        let sumaEfectivo = 0;
+        let sumaTransferencia = 0;
+
+        ventasDia.forEach((v) => {
+          const monto = Number(v.monto) || 0;
+          if (v.medioPago === "transferencia") {
+            sumaTransferencia += monto;
+          } else {
+            sumaEfectivo += monto;
+          }
+        });
+
+        const sumaDia = sumaEfectivo + sumaTransferencia;
+
+        if (totalEfectivoDiaEl) totalEfectivoDiaEl.textContent = formatearPesos(sumaEfectivo);
+        if (totalTransferenciaDiaEl) totalTransferenciaDiaEl.textContent = formatearPesos(sumaTransferencia);
+        totalDiaEl.textContent = formatearPesos(sumaDia);
+
+        if (!ventasDia.length) {
+          listaDiaEl.innerHTML = `<li class="mk-desglose-item"><span>No hay ventas registradas en esta fecha</span><strong>$0</strong></li>`;
+          return;
+        }
+
+        listaDiaEl.innerHTML = ventasDia.map((v, idx) => {
+          const horaTxt = v.hora ? ` • ${v.hora} hs` : "";
+          const esTransf = v.medioPago === "transferencia";
+          const etiquetaMedio = esTransf ? "💳 Transferencia" : "💵 Efectivo";
+          return `
+            <li class="mk-desglose-item">
+              <span>
+                <strong class="mk-desglose-orden">#${idx + 1}</strong>Venta${horaTxt}
+                <span class="mk-medio-badge">${etiquetaMedio}</span>
+              </span>
+              <strong>${formatearPesos(v.monto)}</strong>
+            </li>
+          `;
+        }).join("");
+      }
+
+      if (btnSalir) {
+        btnSalir.addEventListener("click", () => {
+          itemsVenta = [];
+          montoPendiente = 0;
+          resetearFormaPago();
+          actualizarVisorActual();
+          actualizarBarraTotal();
+          mostrarVista(vistaInicio);
+        });
+      }
+
+      if (btnNuevaVenta) {
+        btnNuevaVenta.addEventListener("click", () => {
+          actualizarVisorActual();
+          actualizarBarraTotal();
+          mostrarVista(vistaEscaner);
+        });
+      }
+
+      if (btnCaja) {
+        btnCaja.addEventListener("click", () => {
+          renderCajaDia();
+          mostrarVista(vistaCaja);
+        });
+      }
+
+      if (btnGuardarCopia) {
+        btnGuardarCopia.addEventListener("click", guardarCopiaWhatsApp);
+      }
+
+      if (btnRestaurarCopia && inputRestaurarCopia) {
+        btnRestaurarCopia.addEventListener("click", () => inputRestaurarCopia.click());
+        inputRestaurarCopia.addEventListener("change", (e) => {
+          const archivo = e.target.files?.[0];
+          if (archivo) prepararRestauracionDesdeArchivo(archivo);
+          e.target.value = "";
+        });
+      }
+
+      if (btnCancelarRestaurarModal) {
+        btnCancelarRestaurarModal.addEventListener("click", cerrarModalConfirmarRestaurar);
+      }
+
+      if (btnConfirmarRestaurarModal) {
+        btnConfirmarRestaurarModal.addEventListener("click", ejecutarRestauracionConfirmada);
+      }
+
+      if (btnVolverManualInicio) {
+        btnVolverManualInicio.addEventListener("click", () => mostrarVista(vistaInicio));
+      }
+
+      if (btnVolverDesdeCaja) {
+        btnVolverDesdeCaja.addEventListener("click", () => mostrarVista(vistaInicio));
+      }
+
+      if (btnManual) {
+        btnManual.addEventListener("click", abrirModalManual);
+      }
+
+      if (btnCancelarManual) {
+        btnCancelarManual.addEventListener("click", cerrarModalManual);
+      }
+
+      if (btnConfirmarManual) {
+        btnConfirmarManual.addEventListener("click", confirmarMontoManual);
+      }
+
+      if (inputMontoManual) {
+        inputMontoManual.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            confirmarMontoManual();
+          }
+        });
+      }
+
+      if (btnCarrito) {
+        btnCarrito.addEventListener("click", agregarAlTicket);
+      }
+
+      if (btnPapelera) {
+        btnPapelera.addEventListener("click", borrarVisorActual);
+      }
+
+      if (btnTotal) {
+        btnTotal.addEventListener("click", () => {
+          renderDetalleVenta();
+          mostrarVista(vistaTotal);
+        });
+      }
+
+      if (btnPagoEfectivo) {
+        btnPagoEfectivo.addEventListener("click", () => seleccionarFormaPago("efectivo"));
+      }
+
+      if (btnPagoTransferencia) {
+        btnPagoTransferencia.addEventListener("click", () => seleccionarFormaPago("transferencia"));
+      }
+
+      if (btnDesestimarVenta) {
+        btnDesestimarVenta.addEventListener("click", desestimarVenta);
+      }
+
+      if (btnAceptarVenta) {
+        btnAceptarVenta.addEventListener("click", aceptarVenta);
+      }
+
+      if (selectorFecha) {
+        selectorFecha.value = hoyISO();
+        selectorFecha.addEventListener("change", renderCajaDia);
+      }
+
+      actualizarVisorActual();
+      actualizarBarraTotal();
+      resetearFormaPago();
+      mostrarVista(vistaInicio);
+    })();
+  </script>
+</body>
+</html>
