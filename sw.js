@@ -1,4 +1,4 @@
-const CACHE_NAME = "caja-2-genesis-v2";
+const CACHE_NAME = "caja-2-genesis-v3";
 const ARCHIVOS = [
   "./",
   "./index.html",
